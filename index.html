@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Nilai Asesmen Morph - Portal Guru</title>
+  <style>
+    :root {
+      --bg-deep: #060918;
+      --bg-card: #101733;
+      --bg-card-alt: #162047;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(148, 163, 184, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 15%, #172554 0%, #060918 55%, #03050d 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 23, 51, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 22px;
+    }
+
+    .brand-tag {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent-cyan);
+    }
+
+    .teacher-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--accent-amber);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 { font-size: 1.55rem; color: #ffffff; margin-bottom: 6px; }
+    .muted { color: var(--text-muted); font-size: 0.92rem; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .stat-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--accent-cyan);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .input-control {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: #080d22;
+      color: #ffffff;
+      font-size: 0.92rem;
+      min-width: 200px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      color: #060918;
+    }
+    .btn-emerald {
+      background: var(--accent-emerald);
+      color: #060918;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    thead {
+      background: var(--bg-card-alt);
+      color: var(--accent-cyan);
+    }
+
+    th, td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .score-pill {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .score-high { background: rgba(52, 211, 153, 0.18); color: var(--accent-emerald); }
+    .score-mid { background: rgba(251, 191, 36, 0.18); color: var(--accent-amber); }
+    .score-low { background: rgba(251, 113, 133, 0.18); color: var(--accent-rose); }
+
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-header">
+      <div class="brand-tag">DASHBOARD EVALUASI — TRANSISI <i>MORPH</i> POWERPOINT</div>
+      <span class="teacher-badge">Portal Rekap Guru</span>
+    </div>
+
+    <div class="card">
+      <h1>Rekapitulasi Hasil Asesmen Murid</h1>
+      <p class="muted">Data nilai terhubung langsung dengan Google Spreadsheet secara real-time saat murid menyelesaikan soal.</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Peserta</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Rata-Rata Nilai</div>
+          <div class="stat-value" id="statAvg" style="color: var(--accent-amber);">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Nilai Tertinggi</div>
+          <div class="stat-value" id="statMax" style="color: var(--accent-emerald);">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Nilai Terendah</div>
+          <div class="stat-value" id="statMin" style="color: var(--accent-rose);">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="filter-group">
+          <input type="text" id="searchInput" class="input-control" placeholder="Cari nama murid..." oninput="applyFilters()" />
+          <select id="classFilter" class="input-control" onchange="applyFilters()">
+            <option value="ALL">Semua Kelas</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-primary" onclick="fetchScores()">Segarkan Data</button>
+          <button class="btn btn-emerald" onclick="exportCSV()">Unduh CSV (Excel)</button>
+        </div>
+      </div>
+
+      <div class="status-bar" id="syncStatus">Memuat data dari Google Spreadsheet...</div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Waktu Pengerjaan</th>
+              <th>Nama Lengkap Murid</th>
+              <th>Kelas</th>
+              <th>Benar / Total</th>
+              <th>Nilai Akhir</th>
+              <th>Predikat</th>
+            </tr>
+          </thead>
+          <tbody id="scoreTableBody">
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 28px;">
+                Mengambil data nilai murid...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwkUHwrA2UX7wFG3GgllvXxRqsM628BHJxj1_MRUF7JkXbCkCccdGdGhcLwttX2Yq-J/exec';
+
+    let allRecords = [];
+    let filteredRecords = [];
+
+    async function fetchScores() {
+      const statusEl = document.getElementById('syncStatus');
+      statusEl.style.color = '#94a3b8';
+      statusEl.textContent = 'Menghubungkan ke server spreadsheet...';
+
+      try {
+        const response = await fetch(SCRIPT_URL);
+        const rawData = await response.json();
+
+        // Mendukung format array langsung maupun objek { data: [...] }
+        const list = Array.isArray(rawData) ? rawData : (rawData.data || rawData.records || []);
+
+        allRecords = list.map(item => ({
+          id: item.id || item.ID || '-',
+          time: item.time || item.waktu || item.Timestamp || '-',
+          name: item.name || item.nama || item.Nama || 'Tanpa Nama',
+          className: String(item.className || item.kelas || item.Kelas || '-').trim(),
+          correct: Number(item.correct ?? item.benar ?? 0),
+          total: Number(item.total ?? 12),
+          score: Number(item.score ?? item.nilai ?? 0)
+        }));
+
+        populateClassDropdown();
+        applyFilters();
+
+        const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        statusEl.style.color = '#34d399';
+        statusEl.textContent = `Data berhasil disinkronkan pada pukul ${now} (${allRecords.length} data tercatat).`;
+      } catch (err) {
+        statusEl.style.color = '#fb7185';
+        statusEl.textContent = 'Gagal memuat data. Pastikan Google Apps Script sudah di-deploy dengan akses "Anyone" dan memiliki fungsi doGet().';
+        document.getElementById('scoreTableBody').innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; color: #fb7185; padding: 24px;">
+              Tidak dapat mengambil data dari Spreadsheet. Periksa pengaturan deployment Apps Script Anda.
+            </td>
+          </tr>`;
+      }
+    }
+
+    function populateClassDropdown() {
+      const select = document.getElementById('classFilter');
+      const currentVal = select.value;
+      const classes = [...new Set(allRecords.map(r => r.className).filter(Boolean))].sort();
+
+      select.innerHTML = '<option value="ALL">Semua Kelas</option>';
+      classes.forEach(cls => {
+        const opt = document.createElement('option');
+        opt.value = cls;
+        opt.textContent = cls;
+        select.appendChild(opt);
+      });
+
+      if (classes.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function applyFilters() {
+      const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+      const selectedClass = document.getElementById('classFilter').value;
+
+      filteredRecords = allRecords.filter(rec => {
+        const matchName = rec.name.toLowerCase().includes(keyword);
+        const matchClass = selectedClass === 'ALL' || rec.className === selectedClass;
+        return matchName && matchClass;
+      });
+
+      renderTable();
+      updateStats();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('scoreTableBody');
+      if (filteredRecords.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">
+              Belum ada data nilai yang sesuai dengan filter.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredRecords.map((rec, idx) => {
+        let badgeClass = 'score-low';
+        let label = 'Perlu Bimbingan';
+        if (rec.score >= 80) {
+          badgeClass = 'score-high';
+          label = 'Sangat Baik';
+        } else if (rec.score >= 65) {
+          badgeClass = 'score-mid';
+          label = 'Cukup Baik';
+        }
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${rec.time}</td>
+            <td><strong>${rec.name}</strong></td>
+            <td>${rec.className}</td>
+            <td>${rec.correct} / ${rec.total}</td>
+            <td><span class="score-pill ${badgeClass}">${rec.score}</span></td>
+            <td>${label}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function updateStats() {
+      const total = filteredRecords.length;
+      document.getElementById('statTotal').textContent = total;
+
+      if (total === 0) {
+        document.getElementById('statAvg').textContent = '0';
+        document.getElementById('statMax').textContent = '0';
+        document.getElementById('statMin').textContent = '0';
+        return;
+      }
+
+      const scores = filteredRecords.map(r => r.score);
+      const sum = scores.reduce((a, b) => a + b, 0);
+      document.getElementById('statAvg').textContent = (sum / total).toFixed(1);
+      document.getElementById('statMax').textContent = Math.max(...scores);
+      document.getElementById('statMin').textContent = Math.min(...scores);
+    }
+
+    function exportCSV() {
+      if (filteredRecords.length === 0) {
+        alert('Tidak ada data untuk diunduh.');
+        return;
+      }
+
+      const headers = ['No', 'Waktu', 'Nama Murid', 'Kelas', 'Benar', 'Total Soal', 'Nilai Akhir'];
+      const rows = filteredRecords.map((r, i) => [
+        i + 1,
+        `"${r.time}"`,
+        `"${r.name.replace(/"/g, '""')}"`,
+        `"${r.className.replace(/"/g, '""')}"`,
+        r.correct,
+        r.total,
+        r.score
+      ]);
+
+      const csvContent = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Rekap_Nilai_Morph_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Muat data otomatis saat halaman dibuka
+    fetchScores();
+  </script>
+</body>
+</html>
