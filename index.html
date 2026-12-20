@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Nilai Guru - Transisi Morph di PowerPoint</title>
+  <style>
+    :root {
+      --bg-deep: #060918;
+      --bg-card: #101733;
+      --bg-card-alt: #162047;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(148, 163, 184, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 15%, #172554 0%, #060918 55%, #03050d 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 24px 18px 60px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 { font-size: 1.6rem; color: #ffffff; }
+    .subtitle { color: var(--accent-cyan); font-size: 0.9rem; font-weight: 700; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); }
+    .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--accent-amber); margin-top: 2px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .input, .select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: #080d22;
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    .input { flex: 1; min-width: 220px; }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      color: #060918;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 0.93rem;
+    }
+
+    th {
+      background: var(--bg-card-alt);
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    tr:hover td { background: rgba(56, 189, 248, 0.06); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .b-sb { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    .b-b  { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .b-c  { background: rgba(251, 191, 36, 0.18); color: #fde68a; }
+    .b-k  { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header-row">
+        <div>
+          <div class="subtitle">REKAPITULASI ASESMEN PERKANTORAN</div>
+          <h1>Portal Nilai Guru — Transisi <i>Morph</i></h1>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="loadScores()">Muat Ulang Data</button>
+          <button class="btn btn-secondary" onclick="exportCSV()">Unduh CSV</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Pengumpulan</div>
+          <div class="stat-value" id="statCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Rata-Rata Skor</div>
+          <div class="stat-value" id="statAvg">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Skor Tertinggi</div>
+          <div class="stat-value" id="statMax">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tuntas (&ge; 75)</div>
+          <div class="stat-value" id="statPass">0%</div>
+        </div>
+      </div>
+
+      <div class="status-msg" id="statusMsg">Menghubungkan ke Google Spreadsheet...</div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input type="text" id="searchInput" class="input" placeholder="Cari nama murid..." oninput="applyFilters()" />
+        <select id="classFilter" class="select" onchange="applyFilters()">
+          <option value="">Semua Kelas</option>
+        </select>
+        <select id="categoryFilter" class="select" onchange="applyFilters()">
+          <option value="">Semua Kategori</option>
+          <option value="Sangat Baik">Sangat Baik</option>
+          <option value="Baik">Baik</option>
+          <option value="Cukup">Cukup</option>
+          <option value="Perlu Bimbingan">Perlu Bimbingan</option>
+        </select>
+        <select id="sortSelect" class="select" onchange="applyFilters()">
+          <option value="newest">Urutan Terbaru</option>
+          <option value="score-desc">Skor Tertinggi</option>
+          <option value="name-asc">Nama (A-Z)</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Kelas</th>
+              <th>Benar</th>
+              <th>Skor</th>
+              <th>Kategori</th>
+              <th>Waktu</th>
+            </tr>
+          </thead>
+          <tbody id="scoresBody">
+            <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Belum ada data.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyqB5RkxWNxUGFQNdZ1ExLsB7yCwwVE68DT5m-qpFnHRF8leTxpGIrTuW4EGcjyOYSVmg/exec';
+    let allRecords = [];
+    let filteredRecords = [];
+
+    function badgeClass(category) {
+      if (category === 'Sangat Baik') return 'b-sb';
+      if (category === 'Baik') return 'b-b';
+      if (category === 'Cukup') return 'b-c';
+      return 'b-k';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadScores() {
+      const statusEl = document.getElementById('statusMsg');
+      statusEl.textContent = 'Mengambil data terbaru dari Spreadsheet...';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
+        const data = await res.json();
+        allRecords = Array.isArray(data.records) ? data.records : [];
+        populateClassFilter();
+        applyFilters();
+        statusEl.textContent = `Data tersinkronisasi (${allRecords.length} baris).`;
+      } catch (err) {
+        statusEl.textContent = 'Gagal memuat data. Pastikan doGet() sudah di-deploy dengan akses Anyone.';
+      }
+    }
+
+    function populateClassFilter() {
+      const select = document.getElementById('classFilter');
+      const current = select.value;
+      const classes = [...new Set(allRecords.map(r => r.className).filter(Boolean))].sort();
+      select.innerHTML = '<option value="">Semua Kelas</option>' +
+        classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (classes.includes(current)) select.value = current;
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cls = document.getElementById('classFilter').value;
+      const cat = document.getElementById('categoryFilter').value;
+      const sort = document.getElementById('sortSelect').value;
+
+      filteredRecords = allRecords.filter(r => {
+        const matchName = !q || r.name.toLowerCase().includes(q);
+        const matchClass = !cls || r.className === cls;
+        const matchCat = !cat || r.category === cat;
+        return matchName && matchClass && matchCat;
+      });
+
+      if (sort === 'score-desc') {
+        filteredRecords.sort((a, b) => b.score - a.score || b.correct - a.correct);
+      } else if (sort === 'name-asc') {
+        filteredRecords.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+      } else {
+        filteredRecords.sort((a, b) => (b.rowNumber || 0) - (a.rowNumber || 0));
+      }
+
+      renderTable();
+      renderStats();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('scoresBody');
+      if (!filteredRecords.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Tidak ada data yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filteredRecords.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.name)}</strong></td>
+          <td>${escapeHtml(r.className)}</td>
+          <td>${Number(r.correct)} / 20</td>
+          <td><strong>${Number(r.score)}</strong></td>
+          <td><span class="badge ${badgeClass(r.category)}">${escapeHtml(r.category)}</span></td>
+          <td>${escapeHtml(r.time)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderStats() {
+      const count = filteredRecords.length;
+      const avg = count ? (filteredRecords.reduce((s, r) => s + Number(r.score || 0), 0) / count).toFixed(1) : '0';
+      const max = count ? Math.max(...filteredRecords.map(r => Number(r.score || 0))) : 0;
+      const passCount = filteredRecords.filter(r => Number(r.score || 0) >= 75).length;
+      const passPct = count ? Math.round((passCount / count) * 100) : 0;
+
+      document.getElementById('statCount').textContent = count;
+      document.getElementById('statAvg').textContent = avg;
+      document.getElementById('statMax').textContent = max;
+      document.getElementById('statPass').textContent = `${passPct}%`;
+    }
+
+    function exportCSV() {
+      if (!filteredRecords.length) return alert('Tidak ada data untuk diunduh.');
+      const headers = ['Nama', 'Kelas', 'Benar', 'Skor', 'Kategori', 'Waktu'];
+      const rows = filteredRecords.map(r => [
+        r.name, r.className, r.correct, r.score, r.category, r.time
+      ]);
+      const csv = [headers, ...rows]
+        .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rekap-nilai-morph.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    loadScores();
+  </script>
+</body>
+</html>
